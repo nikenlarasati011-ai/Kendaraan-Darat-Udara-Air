@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Petualangan Dunia Kendaraan - TK B</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky: #38bdf8;
+      --sun: #facc15;
+      --green: #22c55e;
+      --green-dark: #15803d;
+      --orange: #f97316;
+      --orange-dark: #c2410c;
+      --blue: #3b82f6;
+      --blue-dark: #1d4ed8;
+      --purple: #8b5cf6;
+      --purple-dark: #6d28d9;
+      --pink: #ec4899;
+      --text: #1e293b;
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fredoka', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 50%, #fef08a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Navigasi Atas */
+    .topbar {
+      background: #ffffff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .controls { display: flex; gap: 10px; }
+    .btn-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      border-bottom: 4px solid #d97706;
+      background: var(--sun);
+      font-size: 1.4rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-circle:active { transform: translateY(3px); border-bottom-width: 1px; }
+    .btn-circle.off { background: #cbd5e1; border-bottom-color: #64748b; opacity: 0.75; }
+
+    /* Layout Utama */
+    .container {
+      flex: 1;
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .screen { display: none; animation: popIn 0.35s ease; }
+    .screen.active { display: block; }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Tombol Besar Ramah Anak */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 28px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.12s;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+    }
+    .btn:active { transform: translateY(4px); }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 10px 18px; font-size: 1rem; }
+    .btn-green { background: var(--green); border-bottom: 6px solid var(--green-dark); }
+    .btn-blue { background: var(--blue); border-bottom: 6px solid var(--blue-dark); }
+    .btn-orange { background: var(--orange); border-bottom: 6px solid var(--orange-dark); }
+    .btn-purple { background: var(--purple); border-bottom: 6px solid var(--purple-dark); }
+
+    /* Halaman Pembuka & Animasi Darat, Air, Udara */
+    .hero-box { text-align: center; }
+    .animated-scene {
+      position: relative;
+      height: 190px;
+      max-width: 600px;
+      margin: 0 auto 18px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      border: 5px solid #fff;
+      background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 55%, #0284c7 55%, #0369a1 78%, #475569 78%, #334155 100%);
+    }
+    .cloud { position: absolute; font-size: 2.2rem; opacity: 0.9; }
+    .c1 { top: 12px; left: 15%; animation: floatCloud 6s infinite alternate; }
+    .c2 { top: 20px; right: 18%; animation: floatCloud 5s infinite alternate-reverse; }
+    .fly-plane {
+      position: absolute;
+      top: 25px;
+      font-size: 3rem;
+      animation: flyAcross 7s linear infinite;
+      filter: drop-shadow(0 6px 6px rgba(0,0,0,0.25));
+    }
+    .sail-ship {
+      position: absolute;
+      bottom: 42px;
+      font-size: 2.8rem;
+      animation: sailAcross 10s linear infinite;
+    }
+    .drive-car {
+      position: absolute;
+      bottom: 4px;
+      font-size: 2.8rem;
+      animation: driveAcross 5s linear infinite;
+    }
+
+    @keyframes floatCloud { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
+    @keyframes flyAcross {
+      0% { left: -15%; transform: translateY(0px) rotate(5deg); }
+      50% { transform: translateY(-10px) rotate(-3deg); }
+      100% { left: 110%; transform: translateY(0px) rotate(5deg); }
+    }
+    @keyframes sailAcross { 0% { right: -15%; } 100% { right: 110%; } }
+    @keyframes driveAcross { 0% { right: -15%; } 100% { right: 110%; } }
+
+    .main-title {
+      font-size: 2.2rem;
+      color: #1e3a8a;
+      text-shadow: 2px 2px 0 #fff;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      font-size: 1.15rem;
+      color: #334155;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .login-card {
+      background: #fff;
+      max-width: 450px;
+      margin: 0 auto;
+      padding: 24px;
+      border-radius: var(--radius);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+      border: 4px solid #e0f2fe;
+    }
+    .form-group { text-align: left; margin-bottom: 14px; }
+    .form-group label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 1.05rem; }
+    .form-group input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      font-size: 1.15rem;
+      outline: none;
+    }
+    .form-group input:focus { border-color: var(--blue); }
+
+    /* Menu Utama */
+    .menu-header { text-align: center; margin-bottom: 20px; }
+    .menu-header h2 { font-size: 1.9rem; color: #1e3a8a; }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+    .card-menu {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 24px 18px;
+      text-align: center;
+      cursor: pointer;
+      border-bottom: 8px solid rgba(0,0,0,0.15);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      transition: transform 0.2s;
+    }
+    .card-menu:hover { transform: translateY(-6px); }
+    .card-emoji { font-size: 3.6rem; margin-bottom: 10px; }
+    .card-menu h3 { font-size: 1.35rem; margin-bottom: 6px; }
+    .card-menu p { font-size: 0.95rem; color: #475569; }
+    .bg-blue-soft { background: #e0f2fe; }
+    .bg-yellow-soft { background: #fef9c3; }
+    .bg-pink-soft { background: #fce7f3; }
+    .bg-green-soft { background: #dcfce7; }
+    .bg-purple-soft { background: #f3e8ff; }
+
+    /* Panel & Tab */
+    .panel {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.12);
+    }
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 50px;
+      border: none;
+      background: #e2e8f0;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .tab-btn.active {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(59,130,246,0.35);
+    }
+    .hint-text { text-align: center; color: #475569; margin-bottom: 14px; font-weight: 600; }
+
+    /* Grid Materi Kendaraan */
+    .vehicle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .vehicle-item {
+      background: #f8fafc;
+      border: 4px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .vehicle-item:hover, .vehicle-item.selected {
+      border-color: var(--orange);
+      background: #fff7ed;
+      transform: scale(1.04);
+    }
+    .vehicle-item .v-icon { font-size: 3.4rem; display: block; margin-bottom: 6px; }
+    .vehicle-item .v-name { font-weight: 700; font-size: 1.05rem; }
+
+    .detail-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #fefce8 100%);
+      border: 4px solid #93c5fd;
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .detail-visual {
+      font-size: 5.5rem;
+      animation: bounceSlow 2s infinite alternate;
+    }
+    @keyframes bounceSlow { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+    .detail-info { flex: 1; min-width: 240px; }
+    .detail-info h3 { font-size: 1.6rem; color: var(--blue-dark); margin-bottom: 6px; }
+    .detail-info p { font-size: 1.15rem; line-height: 1.5; }
+
+    /* Area Permainan & Kuis */
+    .game-stage {
+      background: #f8fafc;
+      border: 3px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .opt-card {
+      background: #fff;
+      border: 4px solid #cbd5e1;
+      border-bottom-width: 8px;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .opt-card:hover { border-color: var(--blue); background: #eff6ff; }
+    .opt-card.correct { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+    .opt-card.wrong { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+
+    /* Game C: Drag & Drop 3 Zona */
+    .zones-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .zone-box {
+      min-height: 160px;
+      border-radius: 18px;
+      padding: 12px;
+      border: 4px dashed #64748b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .z-darat { background: #fef3c7; border-color: #d97706; }
+    .z-air { background: #bae6fd; border-color: #0284c7; }
+    .z-udara { background: #f3e8ff; border-color: #7e22ce; }
+
+    .chip-bank {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .v-chip {
+      background: #fff;
+      border: 3px solid var(--blue);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: grab;
+    }
+    .v-chip.picked { background: #dbeafe; border-color: var(--pink); transform: scale(1.08); }
+
+    /* Game D: Cocokkan */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      max-width: 560px;
+      margin: 16px auto;
+    }
+    .match-col { display: flex; flex-direction: column; gap: 10px; }
+    .match-btn {
+      padding: 14px;
+      background: #fff;
+      border: 4px solid #cbd5e1;
+      border-radius: 16px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .match-btn.active { border-color: var(--orange); background: #fff7ed; }
+    .match-btn.done { border-color: #22c55e; background: #dcfce7; opacity: 0.55; pointer-events: none; }
+
+    /* Game E: Puzzle 2x2 */
+    .puzzle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 115px);
+      grid-template-rows: repeat(2, 115px);
+      gap: 6px;
+      background: #94a3b8;
+      padding: 8px;
+      border-radius: 16px;
+      width: fit-content;
+      margin: 16px auto;
+    }
+    .p-cell {
+      background: #fff;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      cursor: pointer;
+      border: 3px solid #cbd5e1;
+    }
+    .p-cell.picked { border-color: var(--pink); background: #fce7f3; transform: scale(0.95); }
+
+    /* Keselamatan Berkendara */
+    .safety-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .safety-card {
+      background: #fff1f2;
+      border: 3px solid #fecdd3;
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .safety-card:hover { transform: translateY(-4px); border-color: #f43f5e; }
+    .safety-card .s-icon { font-size: 3.5rem; margin-bottom: 8px; display: block; }
+    .safety-card h4 { font-size: 1.2rem; color: #be123c; margin-bottom: 6px; }
+    .safety-card p { font-size: 1rem; color: #334155; }
+
+    /* Kuis & Penghargaan */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+      color: var(--purple-dark);
+    }
+    .award-card {
+      background: linear-gradient(135deg, #fefce8 0%, #fef3c7 100%);
+      border: 8px double #f59e0b;
+      border-radius: 24px;
+      padding: 26px 18px;
+      text-align: center;
+    }
+    .award-trophies { font-size: 3.5rem; }
+    .award-banner { color: #d97706; font-size: 1.8rem; margin: 6px 0; }
+    .cert-name { font-size: 2.1rem; color: var(--blue-dark); margin: 6px 0; }
+    .cert-class { font-weight: 700; color: #475569; }
+    .cert-stars { font-size: 2.8rem; margin: 8px 0; }
+    .cert-badge {
+      display: inline-block;
+      background: var(--green);
+      color: #fff;
+      padding: 8px 22px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+    .cert-summary { font-size: 1.15rem; font-weight: 700; margin: 12px 0; }
+    .cert-motivation { font-size: 1.35rem; color: var(--pink); font-weight: 700; }
+    .sync-info { font-size: 0.9rem; color: #64748b; margin-top: 12px; }
+
+    .footer-nav {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .toast-alert {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 14px 26px;
+      border-radius: 50px;
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: none;
+      z-index: 100;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    @media (max-width: 650px) {
+      .main-title { font-size: 1.7rem; }
+      .zones-3 { grid-template-columns: 1fr; }
+      .detail-box { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Navigasi Atas -->
+  <header class="topbar">
+    <div class="brand">🚦 <span>Dunia Kendaraan TK B</span></div>
+    <div class="controls">
+      <button class="btn-circle" id="btnHome" title="Menu Utama" onclick="navigateTo('screenMenu')" style="display:none;">🏠</button>
+      <button class="btn-circle off" id="btnMusic" title="Musik Latar" onclick="toggleMusic()">🎵</button>
+      <button class="btn-circle" id="btnVoice" title="Suara Narasi" onclick="toggleVoice()">🔊</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. HALAMAN PEMBUKA -->
+    <section id="screenWelcome" class="screen active">
+      <div class="hero-box">
+        <div class="animated-scene">
+          <div class="sky-layer">
+            <span class="cloud c1">☁️</span>
+            <span class="cloud c2">☁️</span>
+            <span class="fly-plane">✈️</span>
+          </div>
+          <div class="sea-layer">
+            <span class="sail-ship">🚢</span>
+          </div>
+          <div class="road-layer">
+            <span class="drive-car">🚗</span>
+          </div>
+        </div>
+
+        <h1 class="main-title">PETUALANGAN DUNIA KENDARAAN</h1>
+        <p class="subtitle">Belajar Mengenal Kendaraan Darat, Air, dan Udara untuk TK Kelompok B</p>
+
+        <div class="login-card">
+          <div class="form-group">
+            <label for="inputNama">Nama Peserta Didik:</label>
+            <input type="text" id="inputNama" placeholder="Ketik nama panggilanmu..." />
+          </div>
+          <div class="form-group">
+            <label for="inputKelas">Kelompok / Kelas:</label>
+            <input type="text" id="inputKelas" value="TK B" />
+          </div>
+          <button class="btn btn-green btn-block" onclick="mulaiBelajar()">
+            🚀 MULAI BELAJAR
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MENU UTAMA -->
+    <section id="screenMenu" class="screen">
+      <div class="menu-header">
+        <h2 id="sapaanAnak">Halo, Penjelajah Kecil!</h2>
+        <p>Sentuh gambar di bawah ini untuk mulai petualangan!</p>
+      </div>
+
+      <div class="menu-grid">
+        <div class="card-menu bg-blue-soft" onclick="bukaMateri()">
+          <div class="card-emoji">🚗🚢✈️</div>
+          <h3>Mengenal Kendaraan</h3>
+          <p>Darat, Air, dan Udara</p>
+        </div>
+
+        <div class="card-menu bg-yellow-soft" onclick="bukaGame()">
+          <div class="card-emoji">🎮</div>
+          <h3>Game Edukasi</h3>
+          <p>6 Permainan Seru & Interaktif</p>
+        </div>
+
+        <div class="card-menu bg-pink-soft" onclick="bukaKeselamatan()">
+          <div class="card-emoji">⛑️🚦</div>
+          <h3>Keselamatan Berkendara</h3>
+          <p>Aturan Aman di Jalan & Perjalanan</p>
+        </div>
+
+        <div class="card-menu bg-green-soft" onclick="bukaKuis()">
+          <div class="card-emoji">🏆</div>
+          <h3>Kuis & Evaluasi</h3>
+          <p>10 Soal Berhadiah Piala & Sertifikat</p>
+        </div>
+
+        <div class="card-menu bg-purple-soft" onclick="bukaMenuGuru()">
+          <div class="card-emoji">📘</div>
+          <h3>MENU GURU</h3>
+          <p>Modul, Observasi & Rubrik (Google Docs)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MENU MATERI PEMBELAJARAN -->
+    <section id="screenMateri" class="screen">
+      <div class="panel">
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="pilihKategoriMateri('darat', this)">🛣️ Kendaraan Darat</button>
+          <button class="tab-btn" onclick="pilihKategoriMateri('air', this)">🌊 Kendaraan Air</button>
+          <button class="tab-btn" onclick="pilihKategoriMateri('udara', this)">☁️ Kendaraan Udara</button>
+        </div>
+
+        <p class="hint-text">👆 Sentuh gambar kendaraan di bawah untuk mendengar penjelasan dan suaranya!</p>
+        <div class="vehicle-grid" id="vehicleGrid"></div>
+
+        <div class="detail-box" id="vehicleDetailBox">
+          <div class="detail-visual" id="detailVisual">🚗</div>
+          <div class="detail-info">
+            <h3 id="detailName">Mobil</h3>
+            <p id="detailDesc">Klik salah satu gambar kendaraan di atas untuk belajar fungsi dan tempat beroperasinya.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+              <button class="btn btn-blue btn-sm" onclick="ulangNarasiKendaraan()">🔊 Ulangi Penjelasan</button>
+              <button class="btn btn-orange btn-sm" onclick="bunyikanKendaraanAktif()">📯 Bunyikan Suara</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn btn-purple btn-sm" onclick="navigateTo('screenMenu')">⬅️ Kembali ke Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MENU GAME EDUKASI (6 GAME) -->
+    <section id="screenGames" class="screen">
+      <div class="panel">
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="pilihGame('A', this)">A. Tebak Gambar</button>
+          <button class="tab-btn" onclick="pilihGame('B', this)">B. Tebak Suara</button>
+          <button class="tab-btn" onclick="pilihGame('C', this)">C. Kelompokkan</button>
+          <button class="tab-btn" onclick="pilihGame('D', this)">D. Cocokkan Nama</button>
+          <button class="tab-btn" onclick="pilihGame('E', this)">E. Puzzle</button>
+          <button class="tab-btn" onclick="pilihGame('F', this)">F. Tebak Fungsi</button>
+        </div>
+
+        <div class="game-stage" id="gameStage"></div>
+
+        <div class="footer-nav">
+          <button class="btn btn-purple btn-sm" onclick="navigateTo('screenMenu')">⬅️ Kembali ke Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MATERI KESELAMATAN BERKENDARA -->
+    <section id="screenSafety" class="screen">
+      <div class="panel">
+        <h2 style="text-align:center; color:#e11d48; margin-bottom:8px;">⛑️ Aturan Keselamatan Berkendara</h2>
+        <p class="hint-text">Sentuh kartu aturan di bawah ini untuk mendengarkan penjelasannya!</p>
+
+        <div class="safety-grid" id="safetyGrid"></div>
+
+        <div class="footer-nav">
+          <button class="btn btn-purple btn-sm" onclick="navigateTo('screenMenu')">⬅️ Kembali ke Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. KUIS INTERAKTIF (10 SOAL) -->
+    <section id="screenQuiz" class="screen">
+      <div class="panel">
+        <div class="quiz-header">
+          <span id="quizCounter">Pertanyaan 1 / 10</span>
+          <span id="quizScoreText">Skor: 0</span>
+        </div>
+
+        <div class="game-stage" id="quizStage"></div>
+
+        <div class="footer-nav">
+          <button class="btn btn-purple btn-sm" onclick="navigateTo('screenMenu')">⬅️ Keluar Kuis</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. HALAMAN PENGHARGAAN & SERTIFIKAT -->
+    <section id="screenAward" class="screen">
+      <div class="panel">
+        <div class="award-card">
+          <div class="award-trophies">🏆 🎖️ 🌟</div>
+          <h2 class="award-banner" id="awardCheer">HEBAT! KAMU PINTAR!</h2>
+          <h3>SERTIFIKAT PENJELAJAH KENDARAAN</h3>
+          <p>Diberikan kepada:</p>
+          <h1 id="certStudentName" class="cert-name">Nama Anak</h1>
+          <p id="certStudentClass" class="cert-class">Kelompok TK B</p>
+
+          <div id="certStars" class="cert-stars">⭐⭐⭐⭐⭐</div>
+          <div id="certPredicate" class="cert-badge">Berkembang Sangat Baik (BSB)</div>
+
+          <p id="certSummary" class="cert-summary">
+            Nilai Akhir: 100 | Jawaban Benar: 10 | Jawaban Salah: 0
+          </p>
+          <p id="certMotivation" class="cert-motivation">
+            "SELAMAT, KAMU BERHASIL!"
+          </p>
+          <p id="sheetSyncStatus" class="sync-info">
+            ⏳ Mengirim hasil evaluasi ke Google Spreadsheet...
+          </p>
+        </div>
+
+        <div class="footer-nav" style="gap:12px;">
+          <button class="btn btn-green" onclick="bukaKuis()">🔄 ULANGI KUIS</button>
+          <button class="btn btn-blue" onclick="navigateTo('screenMenu')">🏠 MENU UTAMA</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Notifikasi Umpan Balik Anak -->
+  <div id="toastAlert" class="toast-alert"></div>
+
+  <script>
+    /* =========================================================================
+       KONFIGURASI TAUTAN GOOGLE (ISI DENGAN TAUTAN ASLI MILIK GURU)
+       ========================================================================= */
+    const CONFIG = {
+      // Tempel URL Web App Google Apps Script Anda di sini:
+      APPS_SCRIPT_URL: "TEMPEL_URL_GOOGLE_APPS_SCRIPT_DI_SINI",
+      // Tempel URL Google Docs Menu Guru Anda di sini:
+      GOOGLE_DOCS_GURU_URL: "TEMPEL_URL_GOOGLE_DOCS_GURU_DI_SINI"
+    };
+
+    /* =========================================================================
+       DATA MATERI KENDARAAN DARAT, AIR, DAN UDARA
+       ========================================================================= */
+    const DATA_KENDARAAN = {
+      darat: [
+        { id: "mobil", nama: "Mobil", ikon: "🚗", suara: "car", deskripsi: "Mobil berjalan di jalan raya menggunakan empat roda. Fungsinya untuk mengantar keluarga bepergian dengan nyaman." },
+        { id: "motor", nama: "Sepeda Motor", ikon: "🏍️", suara: "moto", deskripsi: "Sepeda motor memiliki dua roda dan berjalan di jalan raya. Pengendara motor wajib memakai helm." },
+        { id: "bus", nama: "Bus", ikon: "🚌", suara: "bus", deskripsi: "Bus adalah kendaraan darat berukuran besar yang dapat membawa banyak penumpang ke berbagai kota." },
+        { id: "kereta", nama: "Kereta Api", ikon: "🚂", suara: "train", deskripsi: "Kereta api berjalan di atas rel besi dan memiliki banyak gerbong untuk mengangkut banyak penumpang atau barang." },
+        { id: "sepeda", nama: "Sepeda", ikon: "🚲", suara: "bell", deskripsi: "Sepeda memiliki dua roda dan digerakkan dengan cara dikayuh menggunakan kaki. Bersepeda membuat tubuh sehat." },
+        { id: "truk", nama: "Truk", ikon: "🚚", suara: "bus", deskripsi: "Truk adalah mobil besar bertenaga kuat yang berfungsi mengangkut barang-barang berat seperti pasir dan makanan." },
+        { id: "ambulans", nama: "Ambulans", ikon: "🚑", suara: "siren", deskripsi: "Ambulans adalah kendaraan darat khusus untuk membawa orang sakit atau terluka dengan cepat ke rumah sakit." },
+        { id: "damkar", nama: "Pemadam Kebakaran", ikon: "🚒", suara: "siren", deskripsi: "Mobil pemadam kebakaran membawa selang dan tangki air besar untuk memadamkan api saat terjadi kebakaran." }
+      ],
+      air: [
+        { id: "kapal_laut", nama: "Kapal Laut", ikon: "🚢", suara: "ship", deskripsi: "Kapal laut berukuran sangat besar dan berlayar di lautan luas untuk mengangkut penumpang dan barang antar pulau." },
+        { id: "perahu", nama: "Perahu", ikon: "🚣", suara: "water", deskripsi: "Perahu berukuran lebih kecil dari kapal, digunakan di sungai, danau, atau tepi pantai dengan cara didayung atau memakai mesin kecil." },
+        { id: "kapal_selam", nama: "Kapal Selam", ikon: "🚤", suara: "sub", deskripsi: "Kapal selam adalah kapal khusus yang dapat menyelam dan bergerak di bawah permukaan air laut." },
+        { id: "kapal_feri", nama: "Kapal Feri", ikon: "⛴️", suara: "ship", deskripsi: "Kapal feri berfungsi menyeberangkan penumpang beserta mobil dan motor melewati selat atau sungai besar." },
+        { id: "speedboat", nama: "Speedboat", ikon: "🛥️", suara: "moto", deskripsi: "Speedboat adalah perahu bermesin cepat yang melaju kencang di atas permukaan air laut atau danau." }
+      ],
+      udara: [
+        { id: "pesawat", nama: "Pesawat Terbang", ikon: "✈️", suara: "plane", deskripsi: "Pesawat terbang memiliki sayap lebar dan terbang tinggi di langit untuk mengantar penumpang ke tempat yang jauh dengan cepat." },
+        { id: "helikopter", nama: "Helikopter", ikon: "🚁", suara: "heli", deskripsi: "Helikopter terbang menggunakan baling-baling besar di atasnya dan bisa mendarat di tempat yang sempit." },
+        { id: "balon_udara", nama: "Balon Udara", ikon: "🎈", suara: "wind", deskripsi: "Balon udara terbang melayang di langit menggunakan udara hangat di dalam balon besar yang berwarna-warni." },
+        { id: "jet", nama: "Pesawat Jet", ikon: "🛩️", suara: "plane", deskripsi: "Pesawat jet adalah pesawat bermesin sangat kuat yang dapat terbang melesat dengan kecepatan sangat tinggi di angkasa." }
+      ]
+    };
+
+    const DATA_KESELAMATAN = [
+      { ikon: "🪖", judul: "Pakai Helm di Motor", teks: "Selalu memakai helm yang dikancingkan saat naik sepeda motor untuk melindungi kepala." },
+      { ikon: "💺", judul: "Pakai Sabuk Pengaman", teks: "Saat naik mobil, duduklah dengan rapi dan pasang sabuk pengaman agar tetap aman." },
+      { ikon: "🚸", judul: "Menyeberang di Zebra Cross", teks: "Menyeberang jalan hanya di tempat penyeberangan zebra cross dan tengok kanan kiri." },
+      { ikon: "🚫", judul: "Jangan Bermain di Jalan Raya", teks: "Jalan raya adalah tempat kendaraan melaju. Bermainlah di taman atau halaman rumah." },
+      { ikon: "🦺", judul: "Aturan di Kapal & Pesawat", teks: "Pakai pelampung saat naik perahu, dan duduk tenang memakai sabuk saat di pesawat." },
+      { ikon: "👨‍👩‍👧", judul: "Didampingi Orang Dewasa", teks: "Anak-anak harus selalu digandeng dan didampingi ayah, ibu, atau guru saat bepergian." }
+    ];
+
+    const BANK_SOAL_KUIS = [
+      { q: "Kendaraan manakah yang berjalan di atas rel besi?", img: "🚂", opsi: ["Kereta Api", "Kapal Laut", "Helikopter"], ans: 0 },
+      { q: "Kendaraan yang terbang tinggi di langit menggunakan sayap adalah...", img: "✈️", opsi: ["Bus", "Pesawat Terbang", "Perahu"], ans: 1 },
+      { q: "Saat naik sepeda motor, kita wajib memakai...", img: "🏍️", opsi: ["Pelampung", "Helm", "Payung"], ans: 1 },
+      { q: "Kendaraan air yang bisa menyelam di bawah laut adalah...", img: "🌊", opsi: ["Kapal Selam", "Sepeda", "Truk"], ans: 0 },
+      { q: "Mobil khusus yang membunyikan sirene untuk menolong orang sakit adalah...", img: "🚑", opsi: ["Mobil Balap", "Ambulans", "Truk Pasir"], ans: 1 },
+      { q: "Kendaraan udara yang memiliki baling-baling besar di atasnya adalah...", img: "🚁", opsi: ["Balon Udara", "Helikopter", "Kapal Feri"], ans: 1 },
+      { q: "Di manakah tempat yang aman untuk menyeberang jalan raya?", img: "🚸", opsi: ["Zebra Cross", "Tengah Jalan Tol", "Rel Kereta"], ans: 0 },
+      { q: "Kendaraan darat beroda dua yang digerakkan dengan cara dikayuh adalah...", img: "🚲", opsi: ["Sepeda", "Pesawat Jet", "Speedboat"], ans: 0 },
+      { q: "Saat duduk di dalam mobil, kita harus memasang...", img: "🚗", opsi: ["Helm", "Sabuk Pengaman", "Pelampung"], ans: 1 },
+      { q: "Kapal besar yang menyeberangkan mobil dan penumpang di laut adalah...", img: "⛴️", opsi: ["Kapal Feri", "Kereta Api", "Mobil Pemadam"], ans: 0 }
+    ];
+
+    /* =========================================================================
+       STATE APLIKASI
+       ========================================================================= */
+    let appState = {
+      nama: "Penjelajah Cilik",
+      kelas: "TK B",
+      voiceOn: true,
+      musicOn: false,
+      selectedVehicle: DATA_KENDARAAN.darat[0],
+      skorGameDarat: 0,
+      skorGameAir: 0,
+      skorGameUdara: 0,
+      quizIdx: 0,
+      quizBenar: 0,
+      quizSalah: 0
+    };
+
+    /* =========================================================================
+       SISTEM SUARA KENDARAAN & NARASI (WEB AUDIO + WEB SPEECH)
+       ========================================================================= */
+    let audioCtx = null;
+    let bgmTimer = null;
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playVehicleSound(type) {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      if (type === 'car' || type === 'bus') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(type === 'car' ? 420 : 210, now);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.setValueAtTime(0.01, now + 0.18);
+        gain.gain.setValueAtTime(0.2, now + 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.5);
+      } else if (type === 'train') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.linearRampToValueAtTime(490, now + 0.7);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.75);
+      } else if (type === 'ship') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(110, now);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 1.0);
+      } else if (type === 'plane' || type === 'heli') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.9);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.95);
+      } else if (type === 'siren') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(650, now);
+        osc.frequency.linearRampToValueAtTime(900, now + 0.35);
+        osc.frequency.linearRampToValueAtTime(650, now + 0.7);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.75);
+      } else {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.4);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.45);
+      }
+    }
+
+    function playFeedbackTone(success) {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      if (success) {
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.12);
+        osc.frequency.setValueAtTime(783.99, now + 0.24);
+      } else {
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.setValueAtTime(180, now + 0.15);
+      }
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.4);
+    }
+
+    function toggleMusic() {
+      appState.musicOn = !appState.musicOn;
+      const btn = document.getElementById('btnMusic');
+      if (appState.musicOn) {
+        btn.classList.remove('off');
+        const melody = [261.6, 293.6, 329.6, 392.0, 329.6, 293.6];
+        let i = 0;
+        bgmTimer = setInterval(() => {
+          if (appState.musicOn) {
+            ensureAudio();
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.frequency.setValueAtTime(melody[i % melody.length], audioCtx.currentTime);
+            g.gain.setValueAtTime(0.07, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            i++;
+          }
+        }, 600);
+      } else {
+        btn.classList.add('off');
+        clearInterval(bgmTimer);
+      }
+    }
+
+    function toggleVoice() {
+      appState.voiceOn = !appState.voiceOn;
+      document.getElementById('btnVoice').classList.toggle('off', !appState.voiceOn);
+      if (!appState.voiceOn) window.speechSynthesis.cancel();
+    }
+
+    function speakText(text) {
+      if (!appState.voiceOn || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'id-ID';
+      u.rate = 0.92;
+      u.pitch = 1.15;
+      window.speechSynthesis.speak(u);
+    }
+
+    function showToast(msg, ok = true) {
+      const el = document.getElementById('toastAlert');
+      el.textContent = msg;
+      el.style.background = ok ? '#16a34a' : '#dc2626';
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2300);
+    }
+
+    /* =========================================================================
+       NAVIGASI ANTAR LAYAR
+       ========================================================================= */
+    function navigateTo(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      document.getElementById('btnHome').style.display = (screenId === 'screenWelcome') ? 'none' : 'flex';
+      window.speechSynthesis.cancel();
+    }
+
+    function mulaiBelajar() {
+      ensureAudio();
+      const n = document.getElementById('inputNama').value.trim();
+      const k = document.getElementById('inputKelas').value.trim();
+      appState.nama = n || "Penjelajah Cilik";
+      appState.kelas = k || "TK B";
+      document.getElementById('sapaanAnak').textContent = `Halo, ${appState.nama}!`;
+      navigateTo('screenMenu');
+      speakText(`Halo ${appState.nama}! Ayo kita mulai petualangan dunia kendaraan!`);
+    }
+
+    /* =========================================================================
+       MATERI PEMBELAJARAN KENDARAAN
+       ========================================================================= */
+    function bukaMateri() {
+      navigateTo('screenMateri');
+      renderVehicleGrid('darat');
+    }
+
+    function pilihKategoriMateri(kategori, btn) {
+      document.querySelectorAll('#screenMateri .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderVehicleGrid(kategori);
+    }
+
+    function renderVehicleGrid(kategori) {
+      const list = DATA_KENDARAAN[kategori];
+      const grid = document.getElementById('vehicleGrid');
+      grid.innerHTML = list.map((item, idx) => `
+        <div class="vehicle-item ${idx === 0 ? 'selected' : ''}" onclick="klikKendaraan('${kategori}', ${idx}, this)">
+          <span class="v-icon">${item.ikon}</span>
+          <span class="v-name">${item.nama}</span>
+        </div>
+      `).join('');
+      klikKendaraan(kategori, 0, grid.firstElementChild);
+    }
+
+    function klikKendaraan(kategori, idx, el) {
+      document.querySelectorAll('.vehicle-item').forEach(v => v.classList.remove('selected'));
+      if (el) el.classList.add('selected');
+
+      const v = DATA_KENDARAAN[kategori][idx];
+      appState.selectedVehicle = v;
+      document.getElementById('detailVisual').textContent = v.ikon;
+      document.getElementById('detailName').textContent = v.nama;
+      document.getElementById('detailDesc').textContent = v.deskripsi;
+
+      playVehicleSound(v.suara);
+      setTimeout(() => speakText(`${v.nama}. ${v.deskripsi}`), 550);
+    }
+
+    function ulangNarasiKendaraan() {
+      const v = appState.selectedVehicle;
+      speakText(`${v.nama}. ${v.deskripsi}`);
+    }
+
+    function bunyikanKendaraanAktif() {
+      playVehicleSound(appState.selectedVehicle.suara);
+    }
+
+    /* =========================================================================
+       6 GAME EDUKASI INTERAKTIF
+       ========================================================================= */
+    function bukaGame() {
+      navigateTo('screenGames');
+      loadGameA();
+    }
+
+    function pilihGame(kode, btn) {
+      document.querySelectorAll('#screenGames .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (kode === 'A') loadGameA();
+      if (kode === 'B') loadGameB();
+      if (kode === 'C') loadGameC();
+      if (kode === 'D') loadGameD();
+      if (kode === 'E') loadGameE();
+      if (kode === 'F') loadGameF();
+    }
+
+    // GAME A: Tebak Gambar Kendaraan
+    const soalGameA = [
+      { ikon: "🚒", benar: "Mobil Pemadam Kebakaran", opsi: ["Mobil Pemadam Kebakaran", "Kapal Feri", "Balon Udara"], jenis: "darat" },
+      { ikon: "🚢", benar: "Kapal Laut", opsi: ["Sepeda Motor", "Kapal Laut", "Pesawat Jet"], jenis: "air" },
+      { ikon: "🚁", benar: "Helikopter", opsi: ["Kereta Api", "Perahu", "Helikopter"], jenis: "udara" }
+    ];
+    let idxGameA = 0;
+
+    function loadGameA() {
+      const s = soalGameA[idxGameA % soalGameA.length];
+      speakText("Tebak gambar kendaraan apakah ini?");
+      document.getElementById('gameStage').innerHTML = `
+        <h3>A. Tebak Gambar Kendaraan</h3>
+        <p>Sentuh nama kendaraan yang sesuai dengan gambar!</p>
+        <div style="font-size:6rem; margin:14px 0;">${s.ikon}</div>
+        <div class="options-grid">
+          ${s.opsi.map(o => `<button class="opt-card" onclick="jawabGameA(this, '${o}', '${s.benar}', '${s.jenis}')">${o}</button>`).join('')}
+        </div>
+      `;
+    }
+
+    function jawabGameA(btn, pilih, benar, jenis) {
+      if (pilih === benar) {
+        btn.classList.add('correct');
+        playFeedbackTone(true);
+        if (jenis === 'darat') appState.skorGameDarat++;
+        if (jenis === 'air') appState.skorGameAir++;
+        if (jenis === 'udara') appState.skorGameUdara++;
+        showToast("HEBAT! Jawabanmu benar!");
+        speakText("Hebat! Jawabanmu benar!");
+        setTimeout(() => { idxGameA++; loadGameA(); }, 1300);
+      } else {
+        btn.classList.add('wrong');
+        playFeedbackTone(false);
+        showToast("Coba lagi yuk, kamu pasti bisa!", false);
+      }
+    }
+
+    // GAME B: Tebak Suara Kendaraan
+    const soalGameB = [
+      { suara: "train", label: "Kereta Api", ikon: "🚂", jenis: "darat" },
+      { suara: "ship", label: "Kapal Laut", ikon: "🚢", jenis: "air" },
+      { suara: "plane", label: "Pesawat Terbang", ikon: "✈️", jenis: "udara" },
+      { suara: "car", label: "Mobil", ikon: "🚗", jenis: "darat" }
+    ];
+    let idxGameB = 0;
+
+    function loadGameB() {
+      const target = soalGameB[idxGameB % soalGameB.length];
+      speakText("Dengarkan suara kendaraan, lalu pilih gambarnya!");
+      document.getElementById('gameStage').innerHTML = `
+        <h3>B. Tebak Suara Kendaraan</h3>
+        <p>Tekan tombol biru untuk mendengarkan suara kendaraan!</p>
+        <button class="btn btn-blue" style="margin:14px 0;" onclick="playVehicleSound('${target.suara}')">🔊 DENGARKAN SUARA</button>
+        <div class="options-grid">
+          ${soalGameB.map(item => `
+            <button class="opt-card" onclick="jawabGameB(this, '${item.suara}', '${target.suara}', '${target.jenis}')">
+              <span style="font-size:2.8rem;">${item.ikon}</span>
+              <span>${item.label}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function jawabGameB(btn, pilih, benar, jenis) {
+      if (pilih === benar) {
+        btn.classList.add('correct');
+        playFeedbackTone(true);
+        if (jenis === 'darat') appState.skorGameDarat++;
+        if (jenis === 'air') appState.skorGameAir++;
+        if (jenis === 'udara') appState.skorGameUdara++;
+        showToast("KAMU PINTAR! Suara kendaraan tepat!");
+        speakText("Kamu pintar! Jawabanmu benar!");
+        setTimeout(() => { idxGameB++; loadGameB(); }, 1300);
+      } else {
+        btn.classList.add('wrong');
+        playFeedbackTone(false);
+        showToast("Dengarkan lagi suaranya ya!", false);
+      }
+    }
+
+    // GAME C: Mengelompokkan Kendaraan (Drag & Drop + Tap Friendly)
+    let pickedChip = null;
+
+    function loadGameC() {
+      pickedChip = null;
+      const items = [
+        { id: "c1", label: "🚌 Bus", kat: "darat" },
+        { id: "c2", label: "⛴️ Kapal Feri", kat: "air" },
+        { id: "c3", label: "🎈 Balon Udara", kat: "udara" },
+        { id: "c4", label: "🚂 Kereta Api", kat: "darat" },
+        { id: "c5", label: "🚤 Speedboat", kat: "air" },
+        { id: "c6", label: "✈️ Pesawat", kat: "udara" }
+      ];
+      speakText("Kelompokkan kendaraan ke tempat darat, air, atau udara!");
+      document.getElementById('gameStage').innerHTML = `
+        <h3>C. Mengelompokkan Kendaraan</h3>
+        <p>Seret gambar (atau ketuk gambar lalu ketuk kotaknya) ke tempat yang sesuai!</p>
+        <div class="zones-3">
+          <div class="zone-box z-darat" ondragover="event.preventDefault()" ondrop="dropChip(event, 'darat')" onclick="tapZone('darat')">
+            <h4>🛣️ DARAT</h4>
+            <div id="box-darat"></div>
+          </div>
+          <div class="zone-box z-air" ondragover="event.preventDefault()" ondrop="dropChip(event, 'air')" onclick="tapZone('air')">
+            <h4>🌊 AIR</h4>
+            <div id="box-air"></div>
+          </div>
+          <div class="zone-box z-udara" ondragover="event.preventDefault()" ondrop="dropChip(event, 'udara')" onclick="tapZone('udara')">
+            <h4>☁️ UDARA</h4>
+            <div id="box-udara"></div>
+          </div>
+        </div>
+        <div class="chip-bank" id="chipBank">
+          ${items.map(it => `
+            <div class="v-chip" id="${it.id}" draggable="true" data-kat="${it.kat}"
+                 ondragstart="event.dataTransfer.setData('text', '${it.id}')"
+                 onclick="pickChip('${it.id}')">${it.label}</div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function pickChip(id) {
+      document.querySelectorAll('.v-chip').forEach(c => c.classList.remove('picked'));
+      pickedChip = id;
+      document.getElementById(id).classList.add('picked');
+    }
+
+    function dropChip(e, zone) {
+      e.preventDefault();
+      const id = e.dataTransfer.getData('text');
+      placeChip(id, zone);
+    }
+
+    function tapZone(zone) {
+      if (pickedChip) placeChip(pickedChip, zone);
+    }
+
+    function placeChip(id, zone) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.dataset.kat === zone) {
+        el.classList.remove('picked');
+        el.removeAttribute('draggable');
+        el.onclick = null;
+        document.getElementById('box-' + zone).appendChild(el);
+        pickedChip = null;
+        playFeedbackTone(true);
+        if (zone === 'darat') appState.skorGameDarat++;
+        if (zone === 'air') appState.skorGameAir++;
+        if (zone === 'udara') appState.skorGameUdara++;
+        showToast("HEBAT! Tempatnya benar!");
+        if (document.getElementById('chipBank').children.length === 0) {
+          speakText("Luar biasa! Semua kendaraan berhasil dikelompokkan!");
+        }
+      } else {
+        playFeedbackTone(false);
+        showToast("Bukan di sini, coba tempat lainnya ya!", false);
+      }
+    }
+
+    // GAME D: Mencocokkan Gambar dan Nama
+    let leftSelected = null;
+    let pairsDone = 0;
+
+    function loadGameD() {
+      leftSelected = null;
+      pairsDone = 0;
+      const data = [
+        { id: "m1", ikon: "🚑", nama: "Ambulans" },
+        { id: "m2", ikon: "🚢", nama: "Kapal Laut" },
+        { id: "m3", ikon: "🚁", nama: "Helikopter" },
+        { id: "m4", ikon: "🚲", nama: "Sepeda" }
+      ];
+      const acakNama = [...data].sort(() => Math.random() - 0.5);
+      speakText("Pasangkan gambar kendaraan di kiri dengan namanya di kanan!");
+      document.getElementById('gameStage').innerHTML = `
+        <h3>D. Mencocokkan Gambar dan Nama</h3>
+        <p>Sentuh gambar di sebelah kiri, lalu sentuh namanya di sebelah kanan!</p>
+        <div class="match-grid">
+          <div class="match-col">
+            ${data.map(d => `<button class="match-btn" id="L-${d.id}" onclick="klikKiri('${d.id}')">${d.ikon}</button>`).join('')}
+          </div>
+          <div class="match-col">
+            ${acakNama.map(d => `<button class="match-btn" id="R-${d.id}" onclick="klikKanan('${d.id}')">${d.nama}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function klikKiri(id) {
+      document.querySelectorAll('.match-col:first-child .match-btn').forEach(b => b.classList.remove('active'));
+      leftSelected = id;
+      document.getElementById('L-' + id).classList.add('active');
+    }
+
+    function klikKanan(id) {
+      if (!leftSelected) {
+        showToast("Pilih gambar kendaraan di sebelah kiri dulu ya!", false);
+        return;
+      }
+      if (leftSelected === id) {
+        document.getElementById('L-' + id).classList.add('done');
+        document.getElementById('R-' + id).classList.add('done');
+        leftSelected = null;
+        pairsDone++;
+        playFeedbackTone(true);
+        showToast("Cocok! Bagus sekali!");
+        if (pairsDone === 4) speakText("Selamat! Semua gambar cocok dengan namanya!");
+      } else {
+        playFeedbackTone(false);
+        showToast("Belum cocok, coba cari nama yang lain!", false);
+      }
+    }
+
+    // GAME E: Puzzle Kendaraan (4 Tema: Mobil, Kapal, Kereta Api, Pesawat)
+    const PUZZLE_SETS = [
+      { judul: "Mobil", potongan: ["🚗 Depan", "🚘 Tengah", "🛞 Roda", "🚦 Jalan"] },
+      { judul: "Kapal Laut", potongan: ["🚢 Haluan", "⚓ Jangkar", "🌊 Ombak", "🧭 Kompas"] },
+      { judul: "Kereta Api", potongan: ["🚂 Lokomotif", "🚃 Gerbong 1", "🚃 Gerbong 2", "🛤️ Rel Besi"] },
+      { judul: "Pesawat Terbang", potongan: ["✈️ Hidung", "🪽 Sayap", "☁️ Awan", "🛬 Landasan"] }
+    ];
+    let puzzleSetIdx = 0;
+    let puzzleOrder = [2, 0, 3, 1];
+    let pickedTile = null;
+
+    function loadGameE() {
+      puzzleOrder = [2, 0, 3, 1];
+      pickedTile = null;
+      speakText("Susun potongan puzzle sesuai urutan nomor satu sampai empat!");
+      renderPuzzleBoard();
+    }
+
+    function renderPuzzleBoard() {
+      const set = PUZZLE_SETS[puzzleSetIdx % PUZZLE_SETS.length];
+      document.getElementById('gameStage').innerHTML = `
+        <h3>E. Puzzle Kendaraan: ${set.judul}</h3>
+        <p>Ketuk dua kotak untuk menukar posisi agar urut <b>1 → 2 → 3 → 4</b>!</p>
+        <div class="puzzle-grid">
+          ${puzzleOrder.map((origIdx, posIdx) => `
+            <div class="p-cell ${pickedTile === posIdx ? 'picked' : ''}" onclick="tukarPuzzle(${posIdx})">
+              <span style="font-size:0.9rem; font-weight:700; color:#2563eb;">#${origIdx + 1}</span>
+              <span style="font-size:1.1rem; font-weight:700;">${set.potongan[origIdx]}</span>
+            </div>
+          `).join('')}
+        </div>
+        <button class="btn btn-blue btn-sm" onclick="puzzleSetIdx++; loadGameE();">Ganti Gambar Puzzle ➡️</button>
+      `;
+    }
+
+    function tukarPuzzle(posIdx) {
+      if (pickedTile === null) {
+        pickedTile = posIdx;
+        renderPuzzleBoard();
+      } else {
+        const tmp = puzzleOrder[pickedTile];
+        puzzleOrder[pickedTile] = puzzleOrder[posIdx];
+        puzzleOrder[posIdx] = tmp;
+        pickedTile = null;
+        renderPuzzleBoard();
+
+        if (puzzleOrder.every((val, i) => val === i)) {
+          playFeedbackTone(true);
+          showToast("SELAMAT! Puzzle selesai disusun!");
+          speakText("Hebat! Puzzle kendaraan berhasil kamu susun!");
+        }
+      }
+    }
+
+    // GAME F: Tebak Fungsi Kendaraan
+    const soalFungsi = [
+      {
+        ikon: "🚒",
+        nama: "Mobil Pemadam Kebakaran",
+        opsi: ["Memadamkan api kebakaran", "Mengantar surat ke rumah", "Menyelam di dasar laut"],
+        benar: 0,
+        penjelasan: "Mobil pemadam kebakaran membawa air untuk memadamkan api dengan cepat."
+      },
+      {
+        ikon: "🚑",
+        nama: "Ambulans",
+        opsi: ["Mengangkut pasir bangunan", "Membawa orang sakit ke rumah sakit", "Terbang ke bulan"],
+        benar: 1,
+        penjelasan: "Ambulans bertugas mengantar pasien ke rumah sakit agar segera ditolong dokter."
+      },
+      {
+        ikon: "⛴️",
+        nama: "Kapal Feri",
+        opsi: ["Terbang di atas awan", "Berjalan di rel kereta", "Menyeberangkan penumpang dan mobil di laut"],
+        benar: 2,
+        penjelasan: "Kapal feri mengangkut orang dan kendaraan menyeberangi lautan antar pulau."
+      }
+    ];
+    let idxFungsi = 0;
+
+    function loadGameF() {
+      const s = soalFungsi[idxFungsi % soalFungsi.length];
+      speakText(`Apakah fungsi dari ${s.nama}?`);
+      document.getElementById('gameStage').innerHTML = `
+        <h3>F. Tebak Fungsi Kendaraan</h3>
+        <div style="font-size:5.5rem; margin:10px 0;">${s.ikon}</div>
+        <h4>${s.nama}</h4>
+        <div class="options-grid">
+          ${s.opsi.map((o, i) => `<button class="opt-card" onclick="jawabFungsi(this, ${i})">${o}</button>`).join('')}
+        </div>
+        <p id="fungsiExplain" style="margin-top:16px; font-weight:700; color:#1d4ed8;"></p>
+      `;
+    }
+
+    function jawabFungsi(btn, idx) {
+      const s = soalFungsi[idxFungsi % soalFungsi.length];
+      if (idx === s.benar) {
+        btn.classList.add('correct');
+        playFeedbackTone(true);
+        document.getElementById('fungsiExplain').textContent = "✅ " + s.penjelasan;
+        showToast("KAMU PINTAR!");
+        speakText(`Benar! ${s.penjelasan}`);
+        setTimeout(() => { idxFungsi++; loadGameF(); }, 3200);
+      } else {
+        btn.classList.add('wrong');
+        playFeedbackTone(false);
+        showToast("Coba pilih fungsi yang lain ya!", false);
+      }
+    }
+
+    /* =========================================================================
+       MATERI KESELAMATAN BERKENDARA
+       ========================================================================= */
+    function bukaKeselamatan() {
+      navigateTo('screenSafety');
+      const grid = document.getElementById('safetyGrid');
+      grid.innerHTML = DATA_KESELAMATAN.map(item => `
+        <div class="safety-card" onclick="speakText('${item.judul}. ${item.teks}')">
+          <span class="s-icon">${item.ikon}</span>
+          <h4>${item.judul}</h4>
+          <p>${item.teks}</p>
+        </div>
+      `).join('');
+      speakText("Ayo belajar aturan keselamatan berkendara! Sentuh kartu aturan untuk mendengarkannya.");
+    }
+
+    /* =========================================================================
+       KUIS INTERAKTIF (10 SOAL) & PENGHARGAAN
+       ========================================================================= */
+    function bukaKuis() {
+      appState.quizIdx = 0;
+      appState.quizBenar = 0;
+      appState.quizSalah = 0;
+      navigateTo('screenQuiz');
+      tampilkanSoalKuis();
+    }
+
+    function tampilkanSoalKuis() {
+      const q = BANK_SOAL_KUIS[appState.quizIdx];
+      document.getElementById('quizCounter').textContent = `Pertanyaan ${appState.quizIdx + 1} / ${BANK_SOAL_KUIS.length}`;
+      document.getElementById('quizScoreText').textContent = `Skor: ${appState.quizBenar * 10}`;
+      speakText(q.q);
+
+      document.getElementById('quizStage').innerHTML = `
+        <div style="font-size:5rem; margin-bottom:8px;">${q.img}</div>
+        <h3 style="font-size:1.35rem; margin-bottom:14px;">${q.q}</h3>
+        <button class="btn btn-blue btn-sm" style="margin-bottom:12px;" onclick="speakText('${q.q.replace(/'/g, "")}')">🔊 Dengarkan Soal</button>
+        <div class="options-grid">
+          ${q.opsi.map((o, i) => `<button class="opt-card" onclick="pilihJawabanKuis(this, ${i})">${o}</button>`).join('')}
+        </div>
+      `;
+    }
+
+    function pilihJawabanKuis(btn, idx) {
+      const all = document.querySelectorAll('#quizStage .opt-card');
+      all.forEach(b => b.disabled = true);
+
+      const q = BANK_SOAL_KUIS[appState.quizIdx];
+      if (idx === q.ans) {
+        btn.classList.add('correct');
+        appState.quizBenar++;
+        playFeedbackTone(true);
+        showToast("HEBAT! Jawaban Benar! ⭐");
+        speakText("Hebat! Jawabanmu benar!");
+      } else {
+        btn.classList.add('wrong');
+        all[q.ans].classList.add('correct');
+        appState.quizSalah++;
+        playFeedbackTone(false);
+        showToast("Tetap semangat! Ayo lanjut ke soal berikutnya!", false);
+        speakText("Belum tepat, tetap semangat ya!");
+      }
+
+      setTimeout(() => {
+        appState.quizIdx++;
+        if (appState.quizIdx < BANK_SOAL_KUIS.length) {
+          tampilkanSoalKuis();
+        } else {
+          tampilkanPenghargaan();
+        }
+      }, 1500);
+    }
+
+    function tampilkanPenghargaan() {
+      const nilaiAkhir = appState.quizBenar * 10;
+      let predikat = "Berkembang Sangat Baik (BSB)";
+      let bintang = "⭐⭐⭐⭐⭐";
+
+      if (nilaiAkhir < 60) {
+        predikat = "Mulai Berkembang (MB)";
+        bintang = "⭐⭐⭐";
+      } else if (nilaiAkhir < 80) {
+        predikat = "Berkembang Sesuai Harapan (BSH)";
+        bintang = "⭐⭐⭐⭐";
+      }
+
+      document.getElementById('certStudentName').textContent = appState.nama;
+      document.getElementById('certStudentClass').textContent = `Kelompok / Kelas: ${appState.kelas}`;
+      document.getElementById('certStars').textContent = bintang;
+      document.getElementById('certPredicate').textContent = predikat;
+      document.getElementById('certSummary').textContent = `Nilai Akhir: ${nilaiAkhir} | Jawaban Benar: ${appState.quizBenar} | Jawaban Salah: ${appState.quizSalah}`;
+
+      navigateTo('screenAward');
+      playFeedbackTone(true);
+      speakText(`Selamat ${appState.nama}, kamu berhasil! Nilai akhir kamu ${nilaiAkhir}. Hebat! Kamu pintar!`);
+
+      kirimKeGoogleSpreadsheet(nilaiAkhir, predikat);
+    }
+
+    /* =========================================================================
+       INTEGRASI GOOGLE SPREADSHEET & GOOGLE DOCS
+       ========================================================================= */
+    function kirimKeGoogleSpreadsheet(nilaiAkhir, predikat) {
+      const statusEl = document.getElementById('sheetSyncStatus');
+      if (!CONFIG.APPS_SCRIPT_URL.startsWith("http")) {
+        statusEl.textContent = "ℹ️ Mode Lokal: Tautan Google Apps Script belum diatur oleh guru.";
+        return;
+      }
+
+      const dataKirim = {
+        nama: appState.nama,
+        kelas: appState.kelas,
+        tanggal: new Date().toLocaleString('id-ID'),
+        skor: nilaiAkhir,
+        benar: appState.quizBenar,
+        salah: appState.quizSalah,
+        hasilDarat: appState.skorGameDarat + " poin",
+        hasilAir: appState.skorGameAir + " poin",
+        hasilUdara: appState.skorGameUdara + " poin",
+        catatan: predikat
+      };
+
+      fetch(CONFIG.APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dataKirim)
+      })
+      .then(() => {
+        statusEl.textContent = "✅ Nilai & perkembangan anak tersimpan otomatis di Google Spreadsheet!";
+      })
+      .catch(() => {
+        statusEl.textContent = "⚠️ Gagal terhubung ke Google Spreadsheet. Periksa koneksi internet.";
+      });
+    }
+
+    function bukaMenuGuru() {
+      if (!CONFIG.GOOGLE_DOCS_GURU_URL.startsWith("http")) {
+        alert("Tautan Google Docs Guru belum dimasukkan ke dalam kode CONFIG.GOOGLE_DOCS_GURU_URL.");
+        return;
+      }
+      window.open(CONFIG.GOOGLE_DOCS_GURU_URL, "_blank");
+    }
+  </script>
+</body>
+</html>
